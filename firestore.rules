@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    function validPhone(phone) {
+      return phone is string && phone.matches('^[6-9][0-9]{9}$');
+    }
+
+    function validLatLng(lat, lng) {
+      return isNumber(lat) && lat >= -90 && lat <= 90
+        && isNumber(lng) && lng >= -180 && lng <= 180;
+    }
+
+    function validLocationSource(source) {
+      return source in ['GPS', 'MANUAL', 'BACKGROUND_15M', 'SEED'];
+    }
+
+    function isOwnerRole() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'ROLE_OWNER';
+    }
+
+    function validUserCreate(d, uid) {
+      return d.uid == uid
+        && d.role in ['ROLE_OWNER', 'ROLE_CUSTOMER']
+        && validPhone(d.phone)
+        && d.fullName is string
+        && d.fullName.size() >= 2
+        && d.fullName.size() <= 100
+        && d.email is string
+        && d.email.lower() == request.auth.token.email.lower();
+    }
+
+    function validUserUpdate(newData, oldData) {
+      return newData.uid == oldData.uid
+        && newData.phone == oldData.phone
+        && newData.email == oldData.email
+        && newData.role == oldData.role
+        && newData.fullName is string
+        && newData.fullName.size() >= 2
+        && newData.fullName.size() <= 100;
+    }
+
+    function validVehicleData(d) {
+      return isNumber(d.capacityKg) && d.capacityKg > 0
+        && isNumber(d.pricePerKm) && d.pricePerKm > 0
+        && d.vehicleType in [
+          'THREE_WHEELER',
+          'MINI_TRUCK',
+          'PICKUP',
+          'TEMPO',
+          'LCV_14FT',
+          'TRUCK_19FT',
+          'CONTAINER_20FT',
+          'FLATBED'
+        ]
+        && d.bodyType in ['OPEN', 'CLOSED', 'CONTAINER', 'REFRIGERATED', 'FLATBED']
+        && d.isAvailable is bool
+        && d.title is string && d.title.size() >= 2 && d.title.size() <= 100
+        && d.vehicleNumber is string && d.vehicleNumber.size() >= 4 && d.vehicleNumber.size() <= 20
+        && validLatLng(d.currentLat, d.currentLng)
+        && validLocationSource(d.locationSource)
+        && d.desiredDestinations is list && d.desiredDestinations.size() <= 10
+        && d.photoIds is list && d.photoIds.size() <= 4
+        && validPhone(d.ownerPhone);
+    }
+
+    function validImage(d) {
+      return d.sizeBytes is int && d.sizeBytes > 0 && d.sizeBytes <= 550000
+        && d.imageBase64 is string && d.imageBase64.size() > 0 && d.imageBase64.size() <= 750000
+        && d.slot is int && d.slot >= 0 && d.slot <= 3
+        && d.mimeType == 'image/jpeg'
+        && d.vehicleId is string && d.vehicleId.size() > 0;
+    }
+
+    // 1. User profiles (synthetic <10-digit-mobile>@gaadichahiye.app Auth)
+    match /users/{uid} {
+      allow read: if signedIn() && uid == request.auth.uid;
+      allow create: if signedIn()
+        && uid == request.auth.uid
+        && validUserCreate(request.resource.data, uid);
+      allow update: if signedIn()
+        && uid == request.auth.uid
+        && validUserUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    // 2. Commercial vehicles catalog
+    match /vehicles/{vehicleId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && isOwnerRole()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validVehicleData(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && validVehicleData(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 3. Vehicle JPEG photos stored as base64 (Spark Free Plan — no Cloud Storage)
+    match /vehicle_images/{imageId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && isOwnerRole()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validImage(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && validImage(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 4. Append-only location telemetry pings (owner-only read/delete; no updates)
+    match /location_pings/{pingId} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validLatLng(request.resource.data.lat, request.resource.data.lng)
+        && request.resource.data.vehicleId is string
+        && request.resource.data.vehicleId.size() > 0
+        && validLocationSource(request.resource.data.source);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 5. Public system health/status document (read-only publicly, writable when signed in)
+    match /system/{docId} {
+      allow read: if docId == 'status';
+      allow create, update: if signedIn() && docId == 'status';
+      allow delete: if false;
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

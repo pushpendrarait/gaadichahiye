@@ -1,0 +1,47 @@
+{
+  "mission": "001-gaadichahiye-firebase-mvp",
+  "lanes": {
+    "done": [
+      {
+        "id": "WP01",
+        "title": "Governance & Multi-Agent Setup",
+        "agent": "gaadichahiye-pm"
+      }
+    ],
+    "review": [],
+    "doing": [
+      {
+        "id": "WP02",
+        "title": "BA Specs & Firebase Architecture",
+        "agent": "gaadichahiye-ba"
+      },
+      {
+        "id": "WP03",
+        "title": "Firebase Auth, Firestore Rules & Seed",
+        "agent": "gaadichahiye-db"
+      },
+      {
+        "id": "WP04",
+        "title": "Firebase Hosting Web App & Portal",
+        "agent": "gaadichahiye-web"
+      },
+      {
+        "id": "WP05",
+        "title": "Jetpack Compose Android App (Firestore REST)",
+        "agent": "gaadichahiye-android"
+      },
+      {
+        "id": "WP06",
+        "title": "Firebase Spark Deploy, Release & QA",
+        "agent": "gaadichahiye-deploy-qa"
+      }
+    ],
+    "backlog": [
+      {
+        "id": "WP07",
+        "title": "PM Release Sign-Off",
+        "agent": "gaadichahiye-pm"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "gaadichahiye",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "status": "node orchestrator/orchestrator.js status",
+    "verify": "node orchestrator/orchestrator.js verify",
+    "pipeline": "node orchestrator/orchestrator.js pipeline"
+  }
+}

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GaadiChahiye — Commercial Vehicle &amp; Transporter Discovery</title>
+  <meta name="description" content="Find nearby commercial trucks, pickups, tempos and containers across India with live radius matching and direct owner Call or WhatsApp. Zero commission, zero bookings." />
+  <meta name="theme-color" content="#0F2942" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Initial Boot Loader -->
+  <div id="boot-loader" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#F8F9FC;color:#0F2942;font-family:Plus Jakarta Sans,Inter,sans-serif;">
+    <div style="width:46px;height:46px;border-radius:12px;background:#0F2942;display:flex;align-items:center;justify-content:center;color:#F59E0B;font-weight:800;font-size:20px;box-shadow:0 6px 18px rgba(15,41,66,0.2);">G</div>
+    <div style="font-weight:700;font-size:15px;">Loading GaadiChahiye…</div>
+  </div>
+
+  <!-- ==================== UNAUTH LANDING & AUTH VIEW ==================== -->
+  <section id="auth-section" class="auth-page hidden" aria-label="Sign in to GaadiChahiye">
+    <header class="auth-topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17h4V5H2v12h3" />
+            <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5" />
+            <circle cx="7.5" cy="17.5" r="2.5" />
+            <circle cx="17.5" cy="17.5" r="2.5" />
+          </svg>
+        </span>
+        <span>
+          GaadiChahiye
+          <span class="brand-sub">India Freight Discovery</span>
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="hero-top-status" class="badge badge-emerald">
+          <span class="dot dot-live"></span>
+          <span id="hero-status-pill">Checking…</span>
+        </span>
+        <a href="https://github.com/pushpendrarait/gaadichahiye" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub</a>
+      </div>
+    </header>
+
+    <main class="auth-grid">
+      <!-- Left Hero Panel -->
+      <div class="hero-panel">
+        <div class="hero-eyebrow">
+          <span class="dot dot-live"></span>
+          Live Transporter Directory · Direct Owner Contact
+        </div>
+        <h1>Find Nearby <span>Commercial Vehicles</span> in Seconds.</h1>
+        <p class="hero-lead">
+          Search Tata Ace, Pickups, Tempos, 14ft LCVs, 19ft Trucks &amp; 20ft Containers by exact pickup and destination radius. Call or WhatsApp fleet owners directly—zero commission, zero booking delays.
+        </p>
+
+        <div class="hero-pills">
+          <span class="hero-pill">5 / 10 / Custom km Radius</span>
+          <span class="hero-pill">Direct Call &amp; WhatsApp</span>
+          <span class="hero-pill">15-Min Auto Location Pings</span>
+          <span class="hero-pill">No Payments · No Bookings</span>
+        </div>
+
+        <!-- Live Public System Telemetry (system/status) -->
+        <div class="telemetry-strip" aria-label="Live network status">
+          <div class="tele-card">
+            <div class="tele-label">Service</div>
+            <div class="tele-value" id="tele-status">—</div>
+            <div class="tele-sub" id="tele-rtt">Reading cloud…</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Total Fleet</div>
+            <div class="tele-value" id="tele-total">—</div>
+            <div class="tele-sub">Listed vehicles</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Available Now</div>
+            <div class="tele-value" id="tele-available" style="color:#34D399;">—</div>
+            <div class="tele-sub">Ready for dispatch</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Active Hubs</div>
+            <div class="tele-value" id="tele-cities">—</div>
+            <div class="tele-sub" id="tele-last-ping">Last ping: —</div>
+          </div>
+        </div>
+
+        <!-- Hero Android Testing APK Card -->
+        <div class="hero-apk-card">
+          <div>
+            <div class="hero-apk-title">Android App (Testing APK v<span id="hero-apk-version">1.0.0</span>)</div>
+            <div class="hero-apk-sub">Native Jetpack Compose app with background 15-min GPS location sharing for fleet owners.</div>
+          </div>
+          <a href="/downloads/gaadichahiye-testing.apk" class="btn btn-primary btn-sm" download>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download APK
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-tab active" data-auth-mode="signin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-mode="register-owner" role="tab" aria-selected="false">Owner Signup</button>
+          <button type="button" class="auth-tab" data-auth-mode="register-customer" role="tab" aria-selected="false">Customer Signup</button>
+        </div>
+
+        <h2 id="auth-heading" style="font-size:20px;margin-bottom:4px;">Sign in with Mobile &amp; PIN</h2>
+        <p id="auth-subheading" style="font-size:12.5px;color:#64748B;margin-bottom:16px;">No SMS OTP wait. Use your 10-digit Indian mobile number and 6+ character PIN.</p>
+
+        <div id="auth-error" class="form-error hidden" role="alert" style="margin-bottom:12px;"></div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="signin-phone">Mobile Number</label>
+            <div class="input-with-prefix">
+              <span class="input-prefix">+91</span>
+              <input id="signin-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98200 11001" maxlength="16" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="signin-pin">PIN / Password <span class="field-hint">Min 6 chars</span></label>
+            <input id="signin-pin" class="input" type="password" autocomplete="current-password" placeholder="Enter PIN or password" minlength="6" required />
+          </div>
+          <button id="signin-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Sign In</button>
+        </form>
+
+        <!-- Registration Form (Owner or Customer) -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" class="input" type="text" autocomplete="name" placeholder="e.g. Rajesh Sharma" minlength="2" maxlength="100" required />
+          </div>
+          <div class="field">
+            <label for="reg-phone">Mobile Number</label>
+            <div class="input-with-prefix">
+              <span class="input-prefix">+91</span>
+              <input id="reg-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98XXXXXXXX" maxlength="16" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-pin">Create PIN / Password <span class="field-hint">6+ characters</span></label>
+            <input id="reg-pin" class="input" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="reg-city">City <span class="field-hint">Optional</span></label>
+              <select id="reg-city" class="select"></select>
+            </div>
+            <div id="reg-company-wrap" class="field">
+              <label for="reg-company">Fleet / Company <span class="field-hint">Optional</span></label>
+              <input id="reg-company" class="input" type="text" placeholder="Sharma Freight" maxlength="80" />
+            </div>
+          </div>
+          <button id="register-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Create Owner Account</button>
+        </form>
+
+        <!-- Demo Quick-Fill Buttons -->
+        <div class="demo-box">
+          <div class="demo-label">Instant Demo Accounts (Tap to Fill &amp; Sign In)</div>
+          <div class="demo-grid">
+            <button type="button" class="demo-btn" id="demo-owner-btn">
+              <strong>Owner Demo</strong>
+              <span>Rajesh Sharma · 9820011001</span>
+            </button>
+            <button type="button" class="demo-btn" id="demo-customer-btn">
+              <strong>Customer Demo</strong>
+              <span>Priya Nair · 9810099001</span>
+            </button>
+          </div>
+          <div class="auth-footnote">
+            Demo PIN: <strong>123456</strong> · Strictly discovery only (no payments or bookings).
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== AUTHENTICATED APP SHELL ==================== -->
+  <div id="app-shell" class="hidden">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand" style="cursor:pointer;" id="header-brand-home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 17h4V5H2v12h3" />
+              <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5" />
+              <circle cx="7.5" cy="17.5" r="2.5" />
+              <circle cx="17.5" cy="17.5" r="2.5" />
+            </svg>
+          </span>
+          <span>
+            GaadiChahiye
+            <span class="brand-sub">Direct Freight Discovery</span>
+          </span>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-pill active" data-tab="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Search Vehicles
+          </button>
+          <button type="button" class="nav-pill" data-tab="fleet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            Owner Fleet
+          </button>
+          <button type="button" class="nav-pill" data-tab="status">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Apps &amp; Status
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="profile-btn" class="user-menu-btn" aria-label="Account profile">
+            <span class="user-avatar" id="header-avatar">U</span>
+            <span id="header-user-name">Account</span>
+            <span class="role-chip-hdr" id="header-role-chip">User</span>
+          </button>
+          <button type="button" id="signout-btn" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== TAB 1: SEARCH VEHICLES ==================== -->
+      <section id="tab-search" aria-label="Search vehicles">
+        <div class="search-controls-bar">
+          <div class="search-top-row">
+            <!-- FROM Location -->
+            <div class="field">
+              <label for="search-from-input">
+                <span>From (Pickup Location)</span>
+                <span class="field-hint" id="from-coords-label">Select city, hub, GPS, or map pin</span>
+              </label>
+              <div class="loc-input-bar">
+                <div class="ac-wrap">
+                  <input id="search-from-input" class="input" type="text" placeholder="Mumbai, Bhiwandi, Chakan, Delhi…" autocomplete="off" />
+                  <div id="search-from-ac" class="ac-list hidden" role="listbox"></div>
+                </div>
+                <button type="button" id="from-gps-btn" class="btn btn-secondary btn-sm" title="Use current GPS location">GPS</button>
+                <button type="button" id="from-map-pick-btn" class="btn btn-secondary btn-sm" title="Click map to pick pickup location">Pin</button>
+                <button type="button" id="from-clear-btn" class="btn btn-ghost btn-sm hidden" title="Clear pickup location">×</button>
+              </div>
+            </div>
+
+            <!-- TO Destination -->
+            <div class="field">
+              <label for="search-to-input">
+                <span>To (Destination · Optional)</span>
+                <span class="field-hint" id="to-coords-label">Match vehicles heading near here</span>
+              </label>
+              <div class="loc-input-bar">
+                <div class="ac-wrap">
+                  <input id="search-to-input" class="input" type="text" placeholder="Any destination (e.g. Pune, Surat)" autocomplete="off" />
+                  <div id="search-to-ac" class="ac-list hidden" role="listbox"></div>
+                </div>
+                <button type="button" id="to-map-pick-btn" class="btn btn-secondary btn-sm" title="Click map to pick destination">Pin</button>
+                <button type="button" id="to-clear-btn" class="btn btn-ghost btn-sm hidden" title="Clear destination">×</button>
+              </div>
+            </div>
+
+            <div class="search-top-row-actions" style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="toggle-filters-btn" class="btn btn-secondary">
+                Filters
+              </button>
+              <button type="button" id="refresh-vehicles-btn" class="btn btn-primary">
+                Search
+              </button>
+            </div>
+          </div>
+
+          <!-- Prominent Radius Pills -->
+          <div class="radius-row">
+            <div class="radius-group" aria-label="Pickup radius">
+              <span class="radius-group-label"><span class="dot" style="background:#1D4ED8;"></span> From Radius:</span>
+              <button type="button" class="radius-pill active-from" data-radius-target="from" data-radius="5">5 km</button>
+              <button type="button" class="radius-pill" data-radius-target="from" data-radius="10">10 km</button>
+              <button type="button" class="radius-pill" data-radius-target="from" data-radius="25">25 km</button>
+              <button type="button" class="radius-pill" data-radius-target="from" data-radius="custom">Custom</button>
+              <input id="from-custom-km" class="custom-radius-input hidden" type="number" min="1" max="500" value="15" aria-label="Custom From radius in km" />
+              <span id="from-custom-suffix" class="field-hint hidden">km</span>
+            </div>
+
+            <div class="radius-group" aria-label="Destination radius">
+              <span class="radius-group-label"><span class="dot" style="background:#E86A00;"></span> To Radius:</span>
+              <button type="button" class="radius-pill active-to" data-radius-target="to" data-radius="5">5 km</button>
+              <button type="button" class="radius-pill" data-radius-target="to" data-radius="10">10 km</button>
+              <button type="button" class="radius-pill" data-radius-target="to" data-radius="25">25 km</button>
+              <button type="button" class="radius-pill" data-radius-target="to" data-radius="custom">Custom</button>
+              <input id="to-custom-km" class="custom-radius-input hidden" type="number" min="1" max="500" value="15" aria-label="Custom To radius in km" />
+              <span id="to-custom-suffix" class="field-hint hidden">km</span>
+            </div>
+
+            <button type="button" id="show-all-india-btn" class="btn btn-ghost btn-xs">Show All India</button>
+          </div>
+
+          <!-- Extra Filters Drawer -->
+          <div id="filters-drawer" class="filters-drawer hidden">
+            <div class="field">
+              <label for="filter-vehicle-type">Vehicle Type</label>
+              <select id="filter-vehicle-type" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="filter-min-capacity">Min Capacity (kg)</label>
+              <input id="filter-min-capacity" class="input" type="number" min="0" step="100" placeholder="e.g. 1000" />
+            </div>
+            <div class="field">
+              <label for="filter-max-price">Max Rate (₹/km)</label>
+              <input id="filter-max-price" class="input" type="number" min="0" step="1" placeholder="e.g. 50" />
+            </div>
+            <div class="field">
+              <label for="filter-sort">Sort Results</label>
+              <select id="filter-sort" class="select">
+                <option value="nearest">Nearest Pickup</option>
+                <option value="price">Lowest ₹/km</option>
+                <option value="capacity">Highest Capacity</option>
+                <option value="recent">Most Recent Ping</option>
+              </select>
+            </div>
+            <div class="filters-open-toggle">
+              <label for="filter-open-route" style="cursor:pointer;">Include open-route vehicles (no fixed destination listed)</label>
+              <label class="switch">
+                <input id="filter-open-route" type="checkbox" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Split View (Results + Map) -->
+        <div id="search-split-view" class="split-view" data-mobile-view="list">
+          <div class="results-pane">
+            <div class="results-meta">
+              <div>
+                <div class="results-count" id="results-count">Loading available vehicles…</div>
+                <div class="results-sub" id="results-subtitle">Showing live available fleet across India</div>
+              </div>
+              <div class="mobile-view-toggle" role="group" aria-label="View mode">
+                <button type="button" class="mobile-view-btn active" data-mobile-view="list">List</button>
+                <button type="button" class="mobile-view-btn" data-mobile-view="map">Map</button>
+              </div>
+            </div>
+
+            <div id="results-list" class="vehicle-list"></div>
+            <div id="results-empty" class="results-empty-wrap hidden"></div>
+          </div>
+
+          <div class="map-pane">
+            <div id="map-pick-banner" class="map-pick-banner hidden">
+              <span id="map-pick-text">Click anywhere on the map to set location</span>
+              <button type="button" id="map-pick-cancel" class="btn btn-xs btn-secondary">Cancel</button>
+            </div>
+            <div id="search-map" aria-label="Interactive OpenStreetMap showing vehicles and radius circles"></div>
+            <div id="search-map-fallback" class="map-fallback hidden"></div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="dot dot-live"></span> &lt; 20 min</span>
+              <span class="legend-item"><span class="dot dot-warm"></span> &lt; 2 hr</span>
+              <span class="legend-item"><span class="dot dot-stale"></span> Older</span>
+              <span class="legend-item"><span class="dot" style="background:#1D4ED8;"></span> From Radius</span>
+              <span class="legend-item"><span class="dot" style="background:#E86A00;"></span> To Radius</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: OWNER FLEET ==================== -->
+      <section id="tab-fleet" class="hidden" aria-label="Owner fleet management">
+        <div class="page-container">
+          <!-- Customer Gate Prompt -->
+          <div id="fleet-customer-gate" class="card hidden" style="text-align:center;padding:42px 24px;">
+            <span class="badge badge-navy" style="margin-bottom:10px;">Owner Account Required</span>
+            <h2 style="font-size:22px;margin-bottom:8px;">List Your Commercial Vehicles on GaadiChahiye</h2>
+            <p style="color:#64748B;max-width:52ch;margin:0 auto 18px;">
+              You are currently signed in as a <strong>Customer</strong>. Customers can search vehicles, inspect radius matches on the map, and call or WhatsApp owners directly. Register a Vehicle Owner account to add trucks, upload photos, and share live 15-minute locations.
+            </p>
+            <button type="button" id="gate-signout-register-btn" class="btn btn-primary">Sign Out &amp; Register as Owner</button>
+          </div>
+
+          <!-- Owner Workspace -->
+          <div id="fleet-owner-workspace" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+            <!-- 15-Minute Auto Location Share Card -->
+            <div class="card autoshare-card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <span class="badge badge-emerald" id="autoshare-status-badge" style="margin-bottom:8px;">
+                    <span class="dot dot-stale" id="autoshare-dot"></span>
+                    <span id="autoshare-status-text">Auto-Share Paused</span>
+                  </span>
+                  <h2>15-Minute Auto Location Share</h2>
+                  <p class="card-subtitle">Keeps your available vehicles fresh with live green pins so shippers near your pickup radius call you first.</p>
+                </div>
+                <div class="countdown-pill" id="autoshare-countdown">Next ping: OFF</div>
+              </div>
+
+              <div class="autoshare-controls">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <label class="switch" aria-label="Auto-share location every 15 minutes">
+                    <input id="autoshare-toggle" type="checkbox" />
+                    <span class="switch-slider"></span>
+                  </label>
+                  <div>
+                    <div style="font-weight:700;font-size:14px;">Auto-share location every 15 min</div>
+                    <div style="font-size:12px;color:#CBD5E1;" id="autoshare-last-sent">Last ping: not sent this session</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <button type="button" id="share-now-btn" class="btn btn-primary btn-sm">Share Location Now</button>
+                  <button type="button" id="manual-ping-open-btn" class="btn btn-secondary btn-sm">Manual Location Fallback</button>
+                </div>
+              </div>
+
+              <!-- Manual Location Fallback Panel -->
+              <div id="manual-ping-panel" class="hidden" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:12px;">
+                <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;">Browser GPS blocked? Choose your current hub to update all available vehicles:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <select id="manual-ping-city" class="select" style="max-width:260px;color:#0F172A;"></select>
+                  <button type="button" id="manual-ping-send-btn" class="btn btn-emerald btn-sm">Push Manual Ping</button>
+                  <button type="button" id="manual-ping-cancel-btn" class="btn btn-secondary btn-sm">Close</button>
+                </div>
+              </div>
+
+              <div class="autoshare-note">
+                <span>Web browsers require this tab to stay open for 15-min timer pings.</span>
+                <span>For reliable background 15-min tracking with screen off, use the <a href="/downloads/gaadichahiye-testing.apk" style="color:#FDE68A;text-decoration:underline;font-weight:600;" download>GaadiChahiye Android APK</a>.</span>
+              </div>
+            </div>
+
+            <!-- Add / Edit Vehicle Form -->
+            <div class="card" id="vehicle-form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="vehicle-form-title">Add New Commercial Vehicle</h2>
+                  <p class="card-subtitle">All listings are directly searchable by shippers. Zero commission or payment fees.</p>
+                </div>
+                <button type="button" id="vehicle-form-reset-btn" class="btn btn-secondary btn-sm hidden">Cancel Edit</button>
+              </div>
+
+              <div id="vehicle-form-error" class="form-error hidden" role="alert" style="margin-bottom:14px;"></div>
+
+              <form id="vehicle-form" style="display:flex;flex-direction:column;gap:15px;" novalidate>
+                <input type="hidden" id="vf-id" value="" />
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label for="vf-title">Vehicle Title / Model *</label>
+                    <input id="vf-title" class="input" type="text" placeholder="e.g. Tata Ace Gold Diesel" minlength="2" maxlength="100" required />
+                  </div>
+                  <div class="field">
+                    <label for="vf-number">Registration Number *</label>
+                    <input id="vf-number" class="input" type="text" placeholder="e.g. MH-04-DK-8821" minlength="4" maxlength="20" required style="text-transform:uppercase;" />
+                  </div>
+                  <div class="field">
+                    <label for="vf-type">Vehicle Type *</label>
+                    <select id="vf-type" class="select"></select>
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label for="vf-body">Body Type *</label>
+                    <select id="vf-body" class="select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="vf-capacity">Carrying Capacity (kg) *</label>
+                    <input id="vf-capacity" class="input" type="number" min="1" max="100000" placeholder="e.g. 1500" required />
+                  </div>
+                  <div class="field">
+                    <label for="vf-price">Rate per km (₹/km) *</label>
+                    <input id="vf-price" class="input" type="number" min="1" max="5000" step="0.5" placeholder="e.g. 24" required />
+                  </div>
+                </div>
+
+                <!-- Current Location Picker -->
+                <div style="background:#F8F9FC;border:1px solid #E2E8F0;border-radius:14px;padding:14px;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                    <label style="font-size:13px;font-weight:700;color:#0F2942;">Current Vehicle Location *</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" id="vf-loc-gps-btn" class="btn btn-secondary btn-xs">Use GPS</button>
+                      <button type="button" id="vf-loc-map-mode-btn" class="btn btn-secondary btn-xs">Click Map: Current</button>
+                      <button type="button" id="vf-dest-map-mode-btn" class="btn btn-secondary btn-xs">Click Map: Add Dest</button>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="vf-loc-search">Search City / Industrial Hub</label>
+                      <div class="ac-wrap">
+                        <input id="vf-loc-search" class="input" type="text" placeholder="Type Bhiwandi, Chakan, Andheri…" autocomplete="off" />
+                        <div id="vf-loc-ac" class="ac-list hidden" role="listbox"></div>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Selected Coordinates</label>
+                      <div id="vf-loc-summary" class="input" style="background:#F1F5F9;font-size:12.5px;color:#334155;">No location chosen yet</div>
+                    </div>
+                  </div>
+                  <div class="owner-map-box">
+                    <div id="owner-picker-map"></div>
+                  </div>
+                </div>
+
+                <!-- Desired Destinations Builder -->
+                <div style="background:#F8F9FC;border:1px solid #E2E8F0;border-radius:14px;padding:14px;">
+                  <label style="font-size:13px;font-weight:700;color:#0F2942;display:block;margin-bottom:4px;">Desired Destinations (up to 10)</label>
+                  <p class="field-hint" style="margin-bottom:8px;">Leave empty if your vehicle is open to any return or long-haul route.</p>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <div class="ac-wrap" style="max-width:420px;">
+                      <input id="vf-dest-search" class="input" type="text" placeholder="Add destination city or hub (e.g. Pune, Surat)" autocomplete="off" />
+                      <div id="vf-dest-ac" class="ac-list hidden" role="listbox"></div>
+                    </div>
+                    <span class="field-hint" id="vf-dest-count">0 / 10</span>
+                  </div>
+                  <div id="vf-dest-chips" class="chips-container"></div>
+                </div>
+
+                <!-- Multi-photo uploader (<= 320 KB JPEG) -->
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                    <div>
+                      <label style="font-size:13px;font-weight:700;color:#0F2942;">Vehicle Photos (up to 4 JPEGs)</label>
+                      <div class="field-hint">Auto-resized to max 1024 px and compressed ≤ 320 KB each for fast Spark Free Tier loading.</div>
+                    </div>
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                      + Upload Photos
+                      <input id="vf-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" />
+                    </label>
+                  </div>
+                  <div id="vf-photo-status" class="field-hint hidden" style="margin-bottom:8px;color:#0F2942;font-weight:600;"></div>
+                  <div id="vf-photo-slots" class="photo-slots-grid"></div>
+                </div>
+
+                <div class="form-grid-2" style="align-items:center;">
+                  <div class="field">
+                    <label for="vf-notes">Notes / Loading Info <span class="field-hint">Optional</span></label>
+                    <textarea id="vf-notes" class="textarea" maxlength="300" placeholder="Tarpaulin included, experienced driver, night loading OK…"></textarea>
+                  </div>
+                  <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:14px;">
+                    <div class="switch-row">
+                      <div>
+                        <div style="font-weight:700;color:#065F46;">Available for Discovery</div>
+                        <div style="font-size:12px;color:#047857;">Show this vehicle to customers searching nearby.</div>
+                      </div>
+                      <label class="switch">
+                        <input id="vf-available" type="checkbox" checked />
+                        <span class="switch-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                  <button type="submit" id="vf-submit-btn" class="btn btn-primary">Save Vehicle</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- My Vehicles List -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">My Fleet Vehicles</h2>
+                  <p class="card-subtitle" id="owner-vehicles-count">Loading your fleet…</p>
+                </div>
+                <button type="button" id="owner-refresh-btn" class="btn btn-secondary btn-sm">Refresh Fleet</button>
+              </div>
+              <div id="owner-vehicles-list" class="owner-vehicles-grid"></div>
+            </div>
+
+            <!-- Recent Location Pings History -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Location Pings</h2>
+                  <p class="card-subtitle">Last 15 GPS, manual, or 15-min auto location telemetry updates.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Vehicle</th>
+                      <th>Location</th>
+                      <th>Source</th>
+                      <th>Coordinates</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owner-pings-tbody">
+                    <tr><td colspan="5" style="color:#64748B;">No pings recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: APPS & CLOUD STATUS ==================== -->
+      <section id="tab-status" class="hidden" aria-label="Apps and cloud status">
+        <div class="page-container">
+          <!-- Live System Telemetry -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-emerald" style="margin-bottom:6px;">
+                  <span class="dot dot-live"></span>
+                  <span id="status-health-pill">Cloud Status: Checking…</span>
+                </span>
+                <h2 class="card-title">Firebase Spark Live Telemetry</h2>
+                <p class="card-subtitle">Project <strong>gaadichahiye-pushp</strong> · Auth + Cloud Firestore + Hosting (Zero Cloud Storage / Zero Cloud Functions)</p>
+              </div>
+              <button type="button" id="status-refresh-btn" class="btn btn-secondary btn-sm">Refresh Health</button>
+            </div>
+
+            <div class="status-grid">
+              <div class="kpi-tile">
+                <div class="kpi-label">Service Status</div>
+                <div class="kpi-value" id="st-service">—</div>
+                <div class="kpi-sub" id="st-rtt">RTT: —</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Total Vehicles</div>
+                <div class="kpi-value" id="st-total">—</div>
+                <div class="kpi-sub" id="st-owners">Owners: —</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Available Now</div>
+                <div class="kpi-value" id="st-available" style="color:#059669;">—</div>
+                <div class="kpi-sub">Active discovery listings</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Last Location Ping</div>
+                <div class="kpi-value" id="st-last-ping" style="font-size:19px;">—</div>
+                <div class="kpi-sub" id="st-updated">Updated: —</div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div class="kpi-label" style="margin-bottom:8px;">Active Cities &amp; Hubs</div>
+              <div id="st-cities-chips" class="chips-container"></div>
+            </div>
+          </div>
+
+          <!-- Android Testing APK Download Card -->
+          <div class="card">
+            <div class="apk-panel">
+              <div>
+                <span class="badge badge-amber" style="margin-bottom:8px;">Android Native QA Build</span>
+                <h2 class="card-title">Download GaadiChahiye Android APK</h2>
+                <p class="card-subtitle" style="margin-top:4px;">
+                  Built with Kotlin &amp; Jetpack Compose (Material 3). Includes reliable background 15-minute GPS location updates via Android <code>JobScheduler</code>, Leaflet OSM maps, direct dialer &amp; WhatsApp launch.
+                </p>
+                <div class="apk-meta-grid">
+                  <div class="apk-meta-box">
+                    <small>Version</small>
+                    <span id="apk-version">1.0.0</span>
+                  </div>
+                  <div class="apk-meta-box">
+                    <small>APK Size</small>
+                    <span id="apk-size">11.68 MB</span>
+                  </div>
+                  <div class="apk-meta-box">
+                    <small>SHA-256</small>
+                    <span id="apk-sha256">37412c9c608966b4f5112daf82e6db49c7e2d01b5031a7e23fcc0cfb6f068e69</span>
+                  </div>
+                </div>
+                <p style="font-size:12px;color:#64748B;">
+                  Install tip: Allow <em>Install unknown apps</em> for your browser, then sign in with the same 10-digit mobile number &amp; PIN.
+                </p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="/downloads/gaadichahiye-testing.apk" class="btn btn-primary btn-block" download>
+                  Download Testing APK
+                </a>
+                <a href="https://github.com/pushpendrarait/gaadichahiye" target="_blank" rel="noopener" class="btn btn-secondary btn-block">
+                  View Source on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architecture Badge Cards -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-navy" style="margin-bottom:6px;">No Payments · No Bookings · Direct Owner Contact</span>
+                <h2 class="card-title">Lean Discovery-Only Architecture</h2>
+              </div>
+            </div>
+            <div class="arch-grid">
+              <div class="arch-box">
+                <h4>Direct Negotiation Only</h4>
+                <p>Zero escrow, zero wallets, zero commission, zero SMS OTP fees. Shippers connect directly with vehicle owners via Phone or WhatsApp.</p>
+              </div>
+              <div class="arch-box">
+                <h4>OpenStreetMap &amp; Nominatim</h4>
+                <p>Free OSM map tiles via Leaflet with rate-limited Nominatim search and a 40+ Indian logistics hub offline fallback.</p>
+              </div>
+              <div class="arch-box">
+                <h4>Spark Free Tier Optimized</h4>
+                <p>Photos compressed to ≤320 KB JPEGs in <code>vehicle_images</code> with client-side memory caching so feed reads stay ultra-fast.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Tab Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" class="mobile-nav-btn active" data-tab="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="fleet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        My Fleet
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="status">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Status &amp; APK
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== VEHICLE DETAIL MODAL ==================== -->
+  <div id="vehicle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="vm-title" style="font-size:19px;">Vehicle Details</h3>
+          <div id="vm-subtitle" style="font-size:12px;color:#64748B;"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" id="vm-close-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="vm-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE EDIT MODAL ==================== -->
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h3 id="pm-title" style="font-size:18px;">My Profile</h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="pm-close-btn" aria-label="Close profile">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-navy" id="pm-role-pill">ROLE</span>
+          <span class="badge badge-slate tabular" id="pm-phone-pill">+91 —</span>
+        </div>
+        <div id="pm-error" class="form-error hidden"></div>
+        <form id="profile-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="pm-name">Full Name</label>
+            <input id="pm-name" class="input" type="text" minlength="2" maxlength="100" required />
+          </div>
+          <div class="field">
+            <label for="pm-city">Home / Operating City</label>
+            <select id="pm-city" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="pm-company">Company / Fleet Name <span class="field-hint">Optional</span></label>
+            <input id="pm-company" class="input" type="text" maxlength="80" placeholder="Your transport company" />
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px;">
+            <button type="button" id="pm-signout-btn" class="btn btn-danger btn-sm">Sign Out</button>
+            <button type="submit" id="pm-save-btn" class="btn btn-primary btn-sm">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h3 id="cm-title" style="font-size:17px;">Confirm Delete</h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="cm-close-btn" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="cm-message" style="color:#334155;font-size:13.5px;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="cm-cancel-btn" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="button" id="cm-ok-btn" class="btn btn-danger btn-sm">Delete Vehicle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

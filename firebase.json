@@ -1,0 +1,39 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "downloads/*.apk",
+      "**/*.apk"
+    ],
+    "redirects": [
+      {
+        "source": "/downloads/gaadichahiye-testing.apk",
+        "destination": "https://github.com/pushpendrarait/gaadichahiye/releases/download/v1.0.0-qa/gaadichahiye-testing.apk",
+        "type": 302
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|css|html)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

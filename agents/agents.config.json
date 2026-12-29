@@ -1,0 +1,90 @@
+{
+  "system": "GaadiChahiye Firebase-Native Multi-Agent Framework",
+  "version": "2.0.0",
+  "governance": "Apex-Pattern Spec-Driven Delivery (100% Firebase Spark)",
+  "hierarchy": {
+    "rootCoordinator": "gaadichahiye-pm",
+    "totalAgents": 7,
+    "pattern": "gaadichahiye-pm -> [gaadichahiye-ba, gaadichahiye-tech-lead -> [gaadichahiye-db, gaadichahiye-web, gaadichahiye-android, gaadichahiye-deploy-qa]]"
+  },
+  "agents": {
+    "gaadichahiye-pm": {
+      "name": "Project Manager",
+      "reportsTo": null,
+      "directReports": [
+        "gaadichahiye-ba",
+        "gaadichahiye-tech-lead"
+      ],
+      "artifacts": [
+        "spec.md",
+        "plan.md",
+        "tasks.md",
+        "kanban.json",
+        "docs/pm-status-report.md"
+      ]
+    },
+    "gaadichahiye-ba": {
+      "name": "Business Analyst",
+      "reportsTo": "gaadichahiye-pm",
+      "directReports": [],
+      "artifacts": [
+        "docs/brd.md",
+        "docs/prd.md",
+        "spec.md"
+      ]
+    },
+    "gaadichahiye-tech-lead": {
+      "name": "Technical Lead",
+      "reportsTo": "gaadichahiye-pm",
+      "directReports": [
+        "gaadichahiye-db",
+        "gaadichahiye-web",
+        "gaadichahiye-android",
+        "gaadichahiye-deploy-qa"
+      ],
+      "artifacts": [
+        "plan.md",
+        "docs/technical-spec.md"
+      ]
+    },
+    "gaadichahiye-db": {
+      "name": "Firebase Auth & Firestore Architect",
+      "reportsTo": "gaadichahiye-tech-lead",
+      "directReports": [],
+      "artifacts": [
+        "firestore.rules",
+        "firestore.indexes.json",
+        "data-model.md",
+        "scripts/seed-firebase.cjs"
+      ]
+    },
+    "gaadichahiye-web": {
+      "name": "Firebase Web App Developer",
+      "reportsTo": "gaadichahiye-tech-lead",
+      "directReports": [],
+      "artifacts": [
+        ".firebaserc",
+        "firebase.json",
+        "hosting/index.html",
+        "hosting/app.js"
+      ]
+    },
+    "gaadichahiye-android": {
+      "name": "Android UI Expert",
+      "reportsTo": "gaadichahiye-tech-lead",
+      "directReports": [],
+      "artifacts": [
+        "android/app/build.gradle.kts"
+      ]
+    },
+    "gaadichahiye-deploy-qa": {
+      "name": "Firebase Release & QA Lead",
+      "reportsTo": "gaadichahiye-tech-lead",
+      "directReports": [],
+      "artifacts": [
+        "docs/deployment/deployment-guide.md",
+        "docs/qa/test-evidence-and-release-certification.md"
+      ]
+    }
+  }
+}
