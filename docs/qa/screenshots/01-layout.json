@@ -1,0 +1,213 @@
+[
+  {
+    "text": "GaadiChahiye",
+    "center": "[362,114]",
+    "key": 3506402
+  },
+  {
+    "text": "Commercial Vehicle Discovery",
+    "center": "[410,163]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[898,132]",
+    "key": 3506402
+  },
+  {
+    "text": "Sign in with your 10-digit mobile \u0026 PIN",
+    "center": "[450,697]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable",
+      "long-clickable"
+    ],
+    "center": "[540,838]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable",
+      "long-clickable",
+      "password"
+    ],
+    "center": "[540,1038]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[540,1219]",
+    "key": 3506402
+  },
+  {
+    "text": "Quick-fill Demo Accounts (PIN: 123456)",
+    "center": "[368,1372]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[309,1481]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[770,1481]",
+    "key": 3506402
+  },
+  {
+    "text": "No Payments · No Bookings · No SMS OTP",
+    "center": "[510,1681]",
+    "key": 3506402
+  },
+  {
+    "text": "Direct Call \u0026 WhatsApp discovery between customers and commercial fleet owners.",
+    "center": "[584,1742]",
+    "key": 3506402
+  },
+  {
+    "text": "LIVE · 9 ready",
+    "center": "[915,132]",
+    "key": 3506402
+  },
+  {
+    "text": "9",
+    "center": "[148,293]",
+    "key": 3506402
+  },
+  {
+    "text": "Available",
+    "center": "[147,335]",
+    "key": 3506402
+  },
+  {
+    "text": "10",
+    "center": "[385,293]",
+    "key": 3506402
+  },
+  {
+    "text": "Total Fleet",
+    "center": "[385,335]",
+    "key": 3506402
+  },
+  {
+    "text": "10",
+    "center": "[643,293]",
+    "key": 3506402
+  },
+  {
+    "text": "Active Cities",
+    "center": "[643,335]",
+    "key": 3506402
+  },
+  {
+    "text": "6541ms",
+    "center": "[913,293]",
+    "key": 3506402
+  },
+  {
+    "text": "RTT",
+    "center": "[913,335]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "focusable"
+    ],
+    "state": [
+      "selected"
+    ],
+    "center": "[208,563]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[540,563]",
+    "key": 3506402
+  },
+  {
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[872,563]",
+    "key": 3506402
+  },
+  {
+    "text": "Mobile Number (10 digits)",
+    "center": "[357,849]",
+    "key": 3506402
+  },
+  {
+    "text": "PIN / Password (min 6 chars)",
+    "center": "[386,1049]",
+    "key": 3506402
+  },
+  {
+    "text": "Show",
+    "interactions": [
+      "clickable",
+      "focusable"
+    ],
+    "center": "[929,1050]",
+    "key": 3506402
+  },
+  {
+    "text": "Sign In",
+    "center": "[540,1219]",
+    "key": 3506402
+  },
+  {
+    "text": "Owner Demo",
+    "center": "[204,1462]",
+    "key": 3506402
+  },
+  {
+    "text": "9820011001",
+    "center": "[205,1499]",
+    "key": 3506402
+  },
+  {
+    "text": "Customer Demo",
+    "center": "[689,1462]",
+    "key": 3506402
+  },
+  {
+    "text": "9810099001",
+    "center": "[666,1499]",
+    "key": 3506402
+  },
+  {
+    "text": "Sign In",
+    "center": "[208,562]",
+    "key": 3506402
+  },
+  {
+    "text": "Reg Owner",
+    "center": "[540,562]",
+    "key": 3506402
+  },
+  {
+    "text": "Reg Customer",
+    "center": "[872,562]",
+    "key": 3506402
+  }
+]

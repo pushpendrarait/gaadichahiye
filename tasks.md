@@ -15,12 +15,12 @@
 | --- | --- | --- | --- | --- | --- |
 | **WP-01** | Governance & Canonical Contract Setup | `gaadichahiye-pm` | — | Repo init, agent config alignment, scope freeze | Done (Scaffold) |
 | **WP-02** | Stage A Specification Suite | `gaadichahiye-ba` | WP-01 | `docs/brd.md`, `docs/prd.md`, `spec.md`, `plan.md`, `docs/technical-spec.md`, `tasks.md` | Done (Stage A) |
-| **WP-03** | Firestore Rules, Indexes, Data Model & Seed | `gaadichahiye-db` | WP-02 | `firestore.rules`, `firestore.indexes.json`, `data-model.md`, `scripts/seed-firebase.cjs` | Pending |
-| **WP-04** | Firebase Hosting Web SPA (`v11.6.0` + Leaflet) | `gaadichahiye-web` | WP-03 | `.firebaserc`, `firebase.json`, `hosting/*` | Pending |
-| **WP-05** | Android Core, Auth REST & Firestore REST v1 | `gaadichahiye-android` | WP-03 | Gradle setup, Identity Toolkit & Firestore REST clients, models, Haversine, hubs fallback | Pending |
-| **WP-06** | Android Compose UI, Leaflet WebView & 15m Sync | `gaadichahiye-android` | WP-05 | Compose screens, `WebView` bridge, image compressor, `JobScheduler` service, intents | Pending |
-| **WP-07** | Spark Deploy, Release APK & QA Certification | `gaadichahiye-deploy-qa` | WP-04, WP-06 | Live deploy, seeded DB, APK + SHA-256, `system/status`, `docs/deployment/*`, `docs/qa/*` | Pending |
-| **WP-08** | PM Release Audit & Sign-Off | `gaadichahiye-pm` | WP-07 | Final FR/BR/AC audit, `docs/pm-status-report.md`, GitHub push/release verification | Pending |
+| **WP-03** | Firestore Rules, Indexes, Data Model & Seed | `gaadichahiye-db` | WP-02 | `firestore.rules`, `firestore.indexes.json`, `data-model.md`, `scripts/seed-firebase.cjs` | Done |
+| **WP-04** | Firebase Hosting Web SPA (`v11.6.0` + Leaflet) | `gaadichahiye-web` | WP-03 | `.firebaserc`, `firebase.json`, `hosting/*` | Done |
+| **WP-05** | Android Core, Auth REST & Firestore REST v1 | `gaadichahiye-android` | WP-03 | Gradle setup, Identity Toolkit & Firestore REST clients, models, Haversine, hubs fallback | Done |
+| **WP-06** | Android Compose UI, Leaflet WebView & 15m Sync | `gaadichahiye-android` | WP-05 | Compose screens, `WebView` bridge, image compressor, `JobScheduler` service, intents | Done |
+| **WP-07** | Spark Deploy, Release APK & QA Certification | `gaadichahiye-deploy-qa` | WP-04, WP-06 | Live deploy, seeded DB, APK + SHA-256, `system/status`, `docs/deployment/*`, `docs/qa/*` | Done |
+| **WP-08** | PM Release Audit & Sign-Off | `gaadichahiye-pm` | WP-07 | Final FR/BR/AC audit, `docs/pm-status-report.md`, GitHub push/release verification | Done |
 
 ---
 
